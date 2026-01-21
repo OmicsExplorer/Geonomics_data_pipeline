@@ -1,0 +1,26 @@
+# Basic Differential Gene Expression Analysis Script
+# Libraries used in professional Genomics
+library(DESeq2)
+library(ggplot2)
+
+# Load genomic count data
+# In a real scenario, these come from a featureCounts output
+counts <- read.csv("gene_counts.csv", row.names=1)
+colormap <- read.csv("metadata.csv")
+
+# Create DESeq2 object
+dds <- DESeqDataSetFromMatrix(countData = counts,
+                              colData = colormap,
+                              design = ~ condition)
+
+# Run the analysis
+dds <- DESeq(dds)
+res <- results(dds)
+
+# Generate a Volcano Plot for visualization
+# This is what researchers use to identify 'hits'
+ggplot(as.data.frame(res), aes(x=log2FoldChange, y=-log10(pvalue))) +
+  geom_point(alpha=0.4) +
+  theme_minimal() +
+  labs(title="Volcano Plot: Differential Gene Expression",
+       x="Log2 Fold Change", y="-log10 P-value")
